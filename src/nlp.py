@@ -17,23 +17,7 @@ def _load_persona() -> str:
         # Fallback to a basic persona if the file is missing
         return "You are a JQL expert. Translate the user's request into a JQL query."
 
-def _mock_litellm_completion(**kwargs):
-    """Mocks the litellm.completion call for validation."""
-    print(f"--- MOCK LITELLM CALL: provider={kwargs.get('custom_llm_provider')}, model={kwargs.get('model')} ---")
-    if "hello" in kwargs["messages"][-1]["content"]:
-        # Mock for test_ai_connection
-        return True
-    
-    # Mock for get_ai_translation
-    from litellm.utils import ModelResponse
-    mock_response_text = '{"type": "JQL", "data": "project = VALIDATION AND issuetype = Bug"}'
-    return ModelResponse(
-        choices=[{"message": {"content": mock_response_text}}]
-    )
 
-# Replace the real function with the mock for the validation run
-_original_litellm_completion = litellm.completion
-litellm.completion = _mock_litellm_completion
 
 
 

@@ -23,27 +23,20 @@ class JiraClient:
 
     def _make_request(self, url: str, method: str = "GET", **kwargs) -> dict | None:
         """Private helper for making authenticated API requests."""
-        print(f"--- MOCK JIRA CALL: {method} {url} ---")
-        if "myself" in url:
-            return {"displayName": "Golden Master Tester"}
-        if "project/VALIDATION" in url:
-            return {
-                "issueTypes": [{"name": "Bug"}, {"name": "Story"}],
-                "components": [{"name": "Golden Master"}]
-            }
-        if "search" in url:
-            return {
-                "issues": [{
-                    "key": "GOLD-1",
-                    "fields": {
-                        "summary": "This is the golden master ticket.",
-                        "status": {"name": "Done"},
-                        "assignee": {"displayName": "Engineer_B"}
-                    }
-                }],
-                "total": 1
-            }
-        raise ConnectionError(f"MOCK ERROR: No mock found for URL {url}")
+        try:
+            response = requests.request(
+                method,
+                url,
+                headers=self.headers,
+                auth=self.auth,
+                timeout=30,
+                **kwargs
+            )
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            print(f"Error making request to {url}: {e}")
+            return None
 
     def get_simplified_schema(self) -> dict:
         """
