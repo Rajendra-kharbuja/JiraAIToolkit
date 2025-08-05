@@ -89,12 +89,14 @@ def main():
         # 1. Test Jira Connection
         ui.display_message("Connecting to Jira...")
         jira_client = JiraClient(config)
-        jira_client.test_connection()
+        if not jira_client.test_connection():
+            raise ConnectionError("Jira connection test failed. Please check your JIRA_URL and credentials.")
         ui.display_message("Jira connection successful.")
         
         # 2. Test AI Provider Connection
         ui.display_message("Connecting to AI Provider...")
-        nlp.test_ai_connection(config)
+        if not nlp.test_ai_connection(config):
+            raise ConnectionError("AI Provider connection test failed. Please check your provider settings.")
         ui.display_message("AI Provider connection successful.")
         
         ui.display_message("\nPre-flight checks passed. Starting application.")
