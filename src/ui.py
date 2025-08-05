@@ -1,10 +1,11 @@
 
+"""
 Handles all user interface elements for the application.
 
 This module is responsible for displaying information to the user,
 gathering input, and formatting output. It keeps the user-facing
 text separate from the application's core logic.
-"
+"""
 
 def get_natural_language_query() -> str:
     """Prompts the user to enter their natural language query."""
@@ -56,3 +57,7 @@ def display_clarification(message: str):
 def display_error(message: str):
     """Displays an error message to the user."""
     print(f"\n[ERROR] {message}")
+
+def display_message(message: str):
+    """Displays a general message to the user."""
+    print(f"\n{message}")

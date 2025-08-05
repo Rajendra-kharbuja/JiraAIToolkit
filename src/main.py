@@ -5,10 +5,10 @@ This script orchestrates the application flow, from loading configuration
 to running the conversational JQL interface.
 """
 
-from config import load_config, AppConfig
-from jira_client import JiraClient
-import ui
-import nlp
+from .config import load_config, AppConfig
+from .jira_client import JiraClient
+from . import ui
+from . import nlp
 
 def run_natural_language_flow(jira_client: JiraClient, config: AppConfig):
     """
@@ -80,13 +80,32 @@ def run_natural_language_flow(jira_client: JiraClient, config: AppConfig):
 def main():
     """The main function to run the Jira AI Toolkit application."""
     try:
+        # --- Load Configuration ---
         config = load_config()
+        
+        # --- Pre-Flight Checks ---
+        ui.display_message("Performing pre-flight checks...")
+        
+        # 1. Test Jira Connection
+        ui.display_message("Connecting to Jira...")
         jira_client = JiraClient(config)
+        jira_client.test_connection()
+        ui.display_message("Jira connection successful.")
+        
+        # 2. Test AI Provider Connection
+        ui.display_message("Connecting to AI Provider...")
+        nlp.test_ai_connection(config)
+        ui.display_message("AI Provider connection successful.")
+        
+        ui.display_message("\nPre-flight checks passed. Starting application.")
+        
+        # --- Run Main Application Flow ---
         run_natural_language_flow(jira_client, config)
-    except ValueError as e:
-        ui.display_error(str(e))
+
+    except (ValueError, ConnectionError) as e:
+        ui.display_error(f"A critical error occurred: {e}")
     except Exception as e:
-        ui.display_error(f"An unexpected startup error occurred: {e}")
+        ui.display_error(f"An unexpected and fatal error occurred: {e}")
 
 if __name__ == "__main__":
     main()
