@@ -10,6 +10,7 @@ be loaded once and then acted upon by multiple different tools
 
 from dataclasses import dataclass, field
 
+
 @dataclass
 class SessionState:
     """
@@ -20,15 +21,19 @@ class SessionState:
                               session. Each issue is a dictionary.
         query_source (str): A description of where the data came from,
                             e.g., a JQL query or a filename.
+        loaded (bool): A flag to indicate if a dataset has been loaded.
     """
+
     dataset: list[dict] = field(default_factory=list)
     query_source: str | None = None
+    loaded: bool = False
 
     def is_loaded(self) -> bool:
         """Checks if a dataset is currently loaded in the session."""
-        return bool(self.dataset)
+        return self.loaded
 
     def clear(self):
         """Clears the current session state."""
         self.dataset = []
         self.query_source = None
+        self.loaded = False

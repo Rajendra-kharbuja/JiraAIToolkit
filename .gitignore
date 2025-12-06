@@ -1,0 +1,19 @@
+# Environment variables
+.env
+.env.dev
+.flake8
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store

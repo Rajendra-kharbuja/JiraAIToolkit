@@ -1,11 +1,12 @@
-
+"""
 Tests for the data_processor.py module.
+"""
 
 import pytest
-import csv
 from unittest.mock import patch, mock_open
 from src.session_state import SessionState
 from src.data_processor import export_to_csv
+
 
 @pytest.fixture
 def loaded_session():
@@ -13,10 +14,12 @@ def loaded_session():
     session = SessionState()
     session.dataset = [
         {"key": "TEST-1", "summary": "First issue", "status": "To Do"},
-        {"key": "TEST-2", "summary": "Second issue", "status": "In Progress"}
+        {"key": "TEST-2", "summary": "Second issue", "status": "In Progress"},
     ]
     session.query_source = "Test Query"
+    session.loaded = True
     return session
+
 
 @pytest.fixture
 def empty_session():
@@ -24,12 +27,15 @@ def empty_session():
     session = SessionState()
     session.dataset = []
     session.query_source = "Query with no results"
+    session.loaded = True
     return session
+
 
 @pytest.fixture
 def unloaded_session():
     """Provides a default, empty SessionState object."""
     return SessionState()
+
 
 @patch("builtins.open", new_callable=mock_open)
 def test_export_to_csv_success(mock_file, loaded_session):
@@ -40,15 +46,16 @@ def test_export_to_csv_success(mock_file, loaded_session):
     result = export_to_csv(loaded_session, filename)
 
     assert result is True
-    mock_file.assert_called_once_with(filename, 'w', newline='', encoding='utf-8')
+    mock_file.assert_called_once_with(filename, "w", newline="", encoding="utf-8")
 
     # Check that the header and rows were written correctly
     handle = mock_file()
     # Using a list to check calls, as order matters.
     calls = handle.write.call_args_list
-    assert calls[0].args[0] == 'key,summary,status\r\n'
-    assert calls[1].args[0] == 'TEST-1,First issue,To Do\r\n'
-    assert calls[2].args[0] == 'TEST-2,Second issue,In Progress\r\n'
+    assert calls[0].args[0] == "key,summary,status\r\n"
+    assert calls[1].args[0] == "TEST-1,First issue,To Do\r\n"
+    assert calls[2].args[0] == "TEST-2,Second issue,In Progress\r\n"
+
 
 @patch("builtins.open", new_callable=mock_open)
 def test_export_to_csv_adds_extension(mock_file, loaded_session):
@@ -56,7 +63,10 @@ def test_export_to_csv_adds_extension(mock_file, loaded_session):
     Test that the .csv extension is added if the filename doesn't have it.
     """
     export_to_csv(loaded_session, "test_export")
-    mock_file.assert_called_once_with("test_export.csv", 'w', newline='', encoding='utf-8')
+    mock_file.assert_called_once_with(
+        "test_export.csv", "w", newline="", encoding="utf-8"
+    )
+
 
 def test_export_to_csv_no_data_loaded(unloaded_session, capsys):
     """
@@ -66,6 +76,7 @@ def test_export_to_csv_no_data_loaded(unloaded_session, capsys):
     assert result is False
     captured = capsys.readouterr()
     assert "Error: No data to export." in captured.out
+
 
 @patch("builtins.open", new_callable=mock_open)
 def test_export_to_csv_io_error(mock_file, loaded_session, capsys):
@@ -79,6 +90,7 @@ def test_export_to_csv_io_error(mock_file, loaded_session, capsys):
     captured = capsys.readouterr()
     assert "Error writing to file: Permission denied" in captured.out
 
+
 @patch("builtins.open", new_callable=mock_open)
 def test_export_empty_dataset(mock_file, empty_session):
     """
@@ -89,7 +101,6 @@ def test_export_empty_dataset(mock_file, empty_session):
     # The current implementation will write a completely empty file. This is acceptable.
     result = export_to_csv(empty_session, "empty.csv")
     assert result is True
-    mock_file.assert_called_once_with("empty.csv", 'w', newline='', encoding='utf-8')
+    mock_file.assert_called_once_with("empty.csv", "w", newline="", encoding="utf-8")
     handle = mock_file()
-    handle.write.assert_called_once_with('')
-
+    handle.write.assert_called_once_with("")
